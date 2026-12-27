@@ -41,7 +41,8 @@
     "PUBLIC_URL": "",
     // Chrome origin trial token for WebMCP. Empty until the trial is registered.
     "WEBMCP_OT_TOKEN": "",
-    // Google Tag Manager container, loaded on public pages only. Empty turns it off.
+    // Google Tag Manager container, loaded on public pages once the visitor accepts cookies
+    // (public/consent.js). Empty turns off the tag and the banner.
     "GTM_ID": "GTM-PK78WS85"
   }
   // Optional secret (not stored here): COOKIE_SECRET, set with: npx wrangler secret put COOKIE_SECRET

@@ -111,6 +111,13 @@ li{margin-bottom:.35em}
 .site-footer{background:var(--navy);color:#cfdbe4;font-size:.92rem;padding:32px 0}
 .site-footer a{color:#fff}
 .site-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between}
+#consent{position:fixed;left:14px;right:14px;bottom:56px;z-index:40;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:.92rem}
+#consent[hidden]{display:none}
+#consent p{margin:0 0 12px}
+#consent div{display:flex;gap:10px}
+#consent .btn{flex:1}
+@media(min-width:820px){#consent{right:auto;bottom:14px;width:400px}}
+#consent-settings{background:none;border:0;padding:0;font:inherit;color:#fff;text-decoration:underline;cursor:pointer;align-self:flex-start}
 #webmcp-badge{position:fixed;right:14px;bottom:14px;z-index:50;font:600 .8rem/1 system-ui,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #webmcp-badge[data-state=active]{background:#14633a}
 #webmcp-badge[data-state=unavailable]{background:#5b6570}
@@ -135,14 +142,6 @@ ${hybrid ? `<text x="95" y="104" text-anchor="middle" font-family="system-ui,san
 <path d="M55 210v28M80 210v28M110 210v28M135 210v28" stroke="#8a97a3" stroke-width="5" stroke-linecap="round"/>
 </svg>`);
 }
-
-// Google Tag Manager's install snippet. The nonce lets the inline half past the CSP set in page().
-const tagManager = (id: string, nonce: string): Raw => html`<script async src="https://www.googletagmanager.com/gtm.js?id=${id}" nonce="${nonce}"></script>
-<script nonce="${nonce}">
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>`;
 
 interface PageOptions {
   title: string;
@@ -172,11 +171,9 @@ export function page(o: PageOptions): Response {
   const current = (href: string) => (o.path === href || o.path.startsWith(`${href}/`) ? raw(' aria-current="page"') : "");
   // Public pages only: the portal and the sign-in screens are all noindex, and stay untracked.
   const gtmId = o.noindex || o.portal ? "" : o.env.GTM_ID;
-  const nonce = crypto.randomUUID();
   const doc = html`<!doctype html>
 <html lang="en-GB">
 <head>
-${gtmId ? tagManager(gtmId, nonce) : ""}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${o.title} (fictional demo) | Norvane Heating</title>
@@ -188,6 +185,7 @@ ${o.env.WEBMCP_OT_TOKEN ? html`<meta http-equiv="origin-trial" content="${o.env.
 <style>${raw(CSS)}</style>
 ${o.jsonLd ? raw(`<script type="application/ld+json">${JSON.stringify(o.jsonLd).replace(/</g, "\\u003c")}</script>`) : ""}
 <script src="/webmcp.js" defer></script>
+${gtmId ? html`<script src="/consent.js" data-gtm="${gtmId}" defer></script>` : ""}
 </head>
 <body data-engineer="${o.session ? "true" : "false"}">
 <div class="notice" role="note">This is a fictional demo by Fold Digital. Not for real gas work. <a href="/demo">How this demo works</a></div>
@@ -218,7 +216,7 @@ ${
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (!headers.has("Content-Security-Policy")) {
     // The Google hosts are the ones GA4 needs when it runs through Tag Manager.
-    const script = gtmId ? ` 'nonce-${nonce}' https://*.googletagmanager.com` : "";
+    const script = gtmId ? " https://*.googletagmanager.com" : "";
     const connect = gtmId ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : "";
     const img = gtmId ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
     headers.set(

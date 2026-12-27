@@ -196,7 +196,7 @@ Configuration:
 | `COOKIE_SECRET`   | Secret | Optional. Signs the portal session cookie; generated and kept in KV if unset |
 | `PUBLIC_URL`      | Var    | Optional. Forces a canonical origin; empty means use the request origin  |
 | `WEBMCP_OT_TOKEN` | Var    | Chrome origin trial token for WebMCP. Adds the `origin-trial` meta tag   |
-| `GTM_ID`          | Var    | Google Tag Manager container for public pages (not the portal or sign-in); empty turns it off. Use your own if you deploy a copy |
+| `GTM_ID`          | Var    | Google Tag Manager container for public pages (not the portal or sign-in), loaded only after cookie consent; empty turns off both the tag and the banner. Use your own if you deploy a copy |
 | `OAUTH_KV`        | KV     | OAuth clients, grants and tokens (stored hashed and encrypted)           |
 
 The `routes` in `wrangler.jsonc` attach `norvane-heating.com` and `www.norvane-heating.com` as
@@ -210,6 +210,7 @@ Browser-based MCP clients hosted on other sites also need `allowedOriginHostname
 data/               The content: boilers, guides, faults, parts, checklists, manuals,
                     bulletins, installers, engineers, warranty
 public/webmcp.js    WebMCP registration and the badge
+public/consent.js   Cookie banner; loads Google Tag Manager once accepted
 src/index.ts        OAuth provider and rate limits around everything
 src/site.ts         Router: website, public /mcp, /api/tools, /authorize
 src/tools.ts        The shared tool registry
