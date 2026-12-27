@@ -136,6 +136,14 @@ ${hybrid ? `<text x="95" y="104" text-anchor="middle" font-family="system-ui,san
 </svg>`);
 }
 
+// Google Tag Manager's install snippet. The nonce lets the inline half past the CSP set in page().
+const tagManager = (id: string, nonce: string): Raw => html`<script async src="https://www.googletagmanager.com/gtm.js?id=${id}" nonce="${nonce}"></script>
+<script nonce="${nonce}">
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>`;
+
 interface PageOptions {
   title: string;
   description: string;
@@ -162,9 +170,13 @@ const NAV: [string, string][] = [
 export function page(o: PageOptions): Response {
   const canonical = `${o.env.PUBLIC_URL}${o.path}`;
   const current = (href: string) => (o.path === href || o.path.startsWith(`${href}/`) ? raw(' aria-current="page"') : "");
+  // Public pages only: the portal and the sign-in screens are all noindex, and stay untracked.
+  const gtmId = o.noindex || o.portal ? "" : o.env.GTM_ID;
+  const nonce = crypto.randomUUID();
   const doc = html`<!doctype html>
 <html lang="en-GB">
 <head>
+${gtmId ? tagManager(gtmId, nonce) : ""}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${o.title} (fictional demo) | Norvane Heating</title>
@@ -205,7 +217,14 @@ ${
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (!headers.has("Content-Security-Policy")) {
-    headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'");
+    // The Google hosts are the ones GA4 needs when it runs through Tag Manager.
+    const script = gtmId ? ` 'nonce-${nonce}' https://*.googletagmanager.com` : "";
+    const connect = gtmId ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : "";
+    const img = gtmId ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
+    headers.set(
+      "Content-Security-Policy",
+      `default-src 'self'; script-src 'self' https://static.cloudflareinsights.com${script}; connect-src 'self' https://cloudflareinsights.com${connect}; style-src 'unsafe-inline'; img-src 'self' data:${img}; frame-ancestors 'none'; base-uri 'self'`,
+    );
   }
   if (o.noindex || o.portal) {
     headers.set("X-Robots-Tag", "noindex, nofollow");

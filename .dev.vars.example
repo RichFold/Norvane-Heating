@@ -1,2 +1,4 @@
 # Copy to .dev.vars for local development. Never commit .dev.vars.
 COOKIE_SECRET=local-development-only-change-me
+# Empty keeps local visits out of Google Analytics.
+GTM_ID=

@@ -10,6 +10,7 @@ export interface Env {
   COOKIE_SECRET?: string;
   PUBLIC_URL: string;
   WEBMCP_OT_TOKEN?: string;
+  GTM_ID?: string;
 }
 
 /** What is stored with an OAuth grant and with a portal session. */

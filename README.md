@@ -196,6 +196,7 @@ Configuration:
 | `COOKIE_SECRET`   | Secret | Optional. Signs the portal session cookie; generated and kept in KV if unset |
 | `PUBLIC_URL`      | Var    | Optional. Forces a canonical origin; empty means use the request origin  |
 | `WEBMCP_OT_TOKEN` | Var    | Chrome origin trial token for WebMCP. Adds the `origin-trial` meta tag   |
+| `GTM_ID`          | Var    | Google Tag Manager container for public pages (not the portal or sign-in); empty turns it off. Use your own if you deploy a copy |
 | `OAUTH_KV`        | KV     | OAuth clients, grants and tokens (stored hashed and encrypted)           |
 
 The `routes` in `wrangler.jsonc` attach `norvane-heating.com` and `www.norvane-heating.com` as

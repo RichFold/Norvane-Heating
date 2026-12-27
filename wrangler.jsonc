@@ -40,7 +40,9 @@
     // the origin of each request, so localhost, workers.dev and a custom domain all just work.
     "PUBLIC_URL": "",
     // Chrome origin trial token for WebMCP. Empty until the trial is registered.
-    "WEBMCP_OT_TOKEN": ""
+    "WEBMCP_OT_TOKEN": "",
+    // Google Tag Manager container, loaded on public pages only. Empty turns it off.
+    "GTM_ID": "GTM-PK78WS85"
   }
   // Optional secret (not stored here): COOKIE_SECRET, set with: npx wrangler secret put COOKIE_SECRET
   // Without it the Worker generates its own cookie-signing secret and keeps it in the KV namespace.
